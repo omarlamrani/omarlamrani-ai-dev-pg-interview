@@ -66,8 +66,9 @@ We will be validating our outputs based on the following schema - checking varia
 ## Approach
 
 ### Prompt Design
-The initial prompt instructs our LLM to return only valid JSON with no
-additional text or markdown.
+The initial prompt instructs our LLM to return only valid JSON with no additional text or markdown.
+
+*UPDATE:* Our prompt did end up returning correct JSON but with extra (```json...``) markdowns. I felt it was safer to parse than to ask LLM to remove.
 
 ### Validation
 Pydantic for validation as it was recommended in the task description, we will be exploring how to use it effeciently with the retry logic; this way the LLM knows exactly what went wrong and what to fix.
