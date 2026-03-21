@@ -32,11 +32,12 @@ def run_extraction():
     client = genai.Client()
     last_output = None
     last_error = None
+    prompt = INITIAL_PROMPT
 
     for attempt in range(1,4):
         print(f"\nAttempt {attempt}")
         response = client.models.generate_content(
-            model="gemini-3-flash-preview", contents=INITIAL_PROMPT
+            model="gemini-3-flash-preview", contents=prompt
         )
         raw = response.text
 
