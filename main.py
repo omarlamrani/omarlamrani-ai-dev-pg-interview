@@ -3,9 +3,11 @@ from pydantic import ValidationError
 from schema import PromotionSchema
 import json
 
-INPUT_TEXT = """Ariel 3-in-1 Pods will be on promotion at Tesco and Asda from the first of
-April through to the thirtieth, offering shoppers a twenty percent saving off the
-standard shelf price. This promotion does not apply to convenience stores."""
+# INPUT_TEXT = """Ariel 3-in-1 Pods will be on promotion at Tesco and Asda from the first of
+# April through to the thirtieth, offering shoppers a twenty percent saving off the
+# standard shelf price. This promotion does not apply to convenience stores."""
+
+INPUT_TEXT = "Daz washing tablets will be on offer at Sainsbury's next month with money off the usual price."
 
 INITIAL_PROMPT = f"""Extract the following fields from the text below and return ONLY valid JSON. 
 Make sure to include the brand in the product_name.
@@ -15,7 +17,7 @@ promotion_start_date (YYYY-MM-DD), promotion_end_date (YYYY-MM-DD), eligible_ret
 Text: {INPUT_TEXT}"""
 
 def clean_json_md(text):
-    lines = response.text.strip().splitlines()
+    lines = text.strip().splitlines()
 
     if lines[0].startswith("```"):
         lines = lines[1:]
@@ -25,19 +27,44 @@ def clean_json_md(text):
     cleaned = "\n".join(lines)
     return json.loads(cleaned)
 
-# make sure to add API key as env variable before run
-client = genai.Client()
+def run_extraction():
+    # make sure to add API key as env variable before run
+    client = genai.Client()
+    last_output = None
+    last_error = None
 
-response = client.models.generate_content(
-    model="gemini-3-flash-preview", contents=INITIAL_PROMPT
-)
+    for attempt in range(1,4):
+        print(f"\nAttempt {attempt}")
+        response = client.models.generate_content(
+            model="gemini-3-flash-preview", contents=INITIAL_PROMPT
+        )
+        raw = response.text
 
-try: 
-    clean_json = clean_json_md(response.text)
-    PromotionSchema(**clean_json)
-    print("SUCCESS")
-    print(clean_json)
-except ValidationError as e:
-    print("FAIL")
-    print(e.errors())
+        try: 
+            clean_json = clean_json_md(raw)
+            PromotionSchema(**clean_json)
+            print("SUCCESS")
+            print(clean_json)
+            return
 
+        except ValidationError as e:
+            last_output = raw
+            last_error = str(e)
+            print("FAIL")
+            # print(last_error)
+            prompt = f"""The previous attempt to extract fields from this text failed.
+            
+            Original text: {INPUT_TEXT}
+            
+            Your previous output was: {last_output}
+            
+            The error was: {last_error}
+            
+            Please fix the issues and return ONLY valid JSON with these fields:
+            product_name (string), brand (string), discount_percentage (integer),
+            promotion_start_date (YYYY-MM-DD), promotion_end_date (YYYY-MM-DD), eligible_retailers (list of strings)."""
+
+    print("3 attempts failed. Could not extract valid promotion data.")
+
+if __name__ == "__main__":
+    run_extraction()
