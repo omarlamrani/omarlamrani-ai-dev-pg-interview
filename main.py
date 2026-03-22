@@ -3,14 +3,16 @@ from pydantic import ValidationError
 from schema import PromotionSchema
 import json
 
-# INPUT_TEXT = """Ariel 3-in-1 Pods will be on promotion at Tesco and Asda from the first of
-# April through to the thirtieth, offering shoppers a twenty percent saving off the
-# standard shelf price. This promotion does not apply to convenience stores."""
+# good input text
+INPUT_TEXT = """Ariel 3-in-1 Pods will be on promotion at Tesco and Asda from the first of
+April through to the thirtieth, offering shoppers a twenty percent saving off the
+standard shelf price. This promotion does not apply to convenience stores."""
 
-INPUT_TEXT = "Daz washing tablets will be on offer at Sainsbury's next month with money off the usual price."
+# bad input text - should fail all 3 times
+INPUT_TEXT = "Tide washing tablets will be on offer at Sainsbury's next month with money off the usual price."
 
 INITIAL_PROMPT = f"""Extract the following fields from the text below and return ONLY valid JSON. 
-Make sure to include the brand in the product_name.
+Make sure to include the brand in the product_name. If the year is missing, assume it's 2026.
 Fields: product_name (string), brand (string), discount_percentage (integer),
 promotion_start_date (YYYY-MM-DD), promotion_end_date (YYYY-MM-DD), eligible_retailers (list of strings).
 
@@ -61,7 +63,8 @@ def run_extraction():
             
             The error was: {last_error}
             
-            Please fix the issues and return ONLY valid JSON with these fields:
+            Please fix the issues and try returning ONLY valid JSON with these fields, NO EXTRA TEXT just the JSON markdown 
+            and don't invent data - if not available fill with null/None:
             product_name (string), brand (string), discount_percentage (integer),
             promotion_start_date (YYYY-MM-DD), promotion_end_date (YYYY-MM-DD), eligible_retailers (list of strings)."""
 
