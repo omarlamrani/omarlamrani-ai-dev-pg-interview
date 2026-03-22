@@ -37,7 +37,7 @@ export GEMINI_API_KEY=your_api_key_here
 ### 4. Run the script
 *just placeholder for now*
 ```
-python api_test.py
+python main.py
 ```
 ## Example Output
 ```
@@ -73,6 +73,8 @@ The initial prompt instructs our LLM to return only valid JSON with no additiona
 ### Validation
 Pydantic for validation as it was recommended in the task description, we will be exploring how to use it effeciently with the retry logic; this way the LLM knows exactly what went wrong and what to fix.
 
+*UPDATE:* We ended up setting a BaseModel class based on our promotion schema given in the task - for incomplete texts it would fail, but I believe there might be a way to setup some of the json parts as optional 
+
 ### Retry Logic
 Each retry prompt includes three things:
 - The original input text (so the LLM retains full context)
@@ -81,12 +83,16 @@ Each retry prompt includes three things:
 
 This way we are implementing a self-feedback loop rather than a blind retry
 
+*Notice:* We had to slightly alter the feedback text, as some of the lighter LLM's would forget to only send JSON and instead explain that they couldn't find full information - which is not what we want.
+
 ## Assumptions
 - The promotion year is 2026 (not stated in the input text, but inferred
   from current date context)
 - Brand and product_name are treated as distinct fields: brand is the manufacturer label ("Ariel"), product_name is the full product("Ariel 3-in-1 Pods")
 
 ## Potential Improvments
-- **Batch inputs:** Extend the script to accept a list of promotional texts (eg. CSV file) 
+- **Batch inputs:** Extend the script to accept a list of promotional texts (eg. CSV file)
 - **Configurable schema:** Allow the target schema to be defined in a file to make the script reusable for any extraction task
-- **Correct Logging:** Replace print statements with proper logging levels (INFO, WARNING, ERROR) 
+- **Correct Logging:** Replace print statements with proper logging levels (INFO, WARNING, ERROR)
+- **Confidence rate:** Determine confidence/accuracy rate of LLM
+
